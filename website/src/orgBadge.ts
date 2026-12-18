@@ -1,4 +1,4 @@
-import type { Organization } from "./types";
+import type { Organization } from "./types.ts";
 
 /**
  * Disclaimer shown for organizations that were pre-seeded from an official
@@ -30,4 +30,8 @@ export function orgBadge(
     title: inferred ? INFERRED_DISCLAIMER : opts.approvedTitle,
     text: org ? org.name : opts.fallbackId,
   };
+}
+
+export function organizationTitle(org: Organization) {
+  return `${org.name}${org.inferred ? " (inferred)" : ""} — AI Registry — Eclipse Foundation`;
 }

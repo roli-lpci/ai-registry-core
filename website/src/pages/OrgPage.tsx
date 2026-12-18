@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import { Search, ArrowLeft } from "lucide-react";
 import { useOrgRegistryData } from "../hooks/useRegistryData";
@@ -18,7 +18,7 @@ import { marketplaceCommand } from "../marketplaceCommand";
 import { NotFoundPage } from "./NotFoundPage";
 import { sanitizeUrl, safeCssColor } from "../sanitize";
 import { filterByNameDescId } from "../filterArtifacts";
-import { INFERRED_DISCLAIMER } from "../orgBadge";
+import { INFERRED_DISCLAIMER, organizationTitle } from "../orgBadge";
 
 type Tab =
   | "servers"
@@ -40,6 +40,13 @@ const SEARCH_LABELS: Record<Tab, string> = {
 export function OrgPage() {
   const { orgId } = useParams<{ orgId: string }>();
   const { data, error, loading, notFound } = useOrgRegistryData(orgId!);
+  const org = data?.organizations.find((o) => o.id === orgId);
+  useEffect(() => {
+    if (org) document.title = organizationTitle(org);
+    return () => {
+      document.title = "AI Registry — Eclipse Foundation";
+    };
+  }, [org]);
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<Tab>("servers");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -103,7 +110,6 @@ export function OrgPage() {
     );
   }
 
-  const org = data.organizations.find((o) => o.id === orgId);
   const getOrg = (id: string) => data.organizations.find((o) => o.id === id);
   const getTool = (id: string) => data.tools.find((t) => t.id === id);
 
