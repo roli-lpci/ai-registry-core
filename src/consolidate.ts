@@ -9,7 +9,7 @@ import {
 import { createHash } from "node:crypto";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { validateVendorFiles } from "./validate.js";
 import {
   lookupServers,
@@ -1549,7 +1549,9 @@ function cloneOrUseLocal(vendor: VendorEntry, tmpDir: string): string {
   const repoUrl = authenticatedRepoUrl(vendor.repo);
   console.log(`  Cloning ${vendor.repo}...`);
   try {
-    execSync(`git clone --depth 1 ${repoUrl} ${dest}`, { stdio: "pipe" });
+    execFileSync("git", ["clone", "--depth", "1", "--", repoUrl, dest], {
+      stdio: "pipe",
+    });
   } catch {
     throw new Error(`Failed to clone ${vendor.repo}`);
   }
